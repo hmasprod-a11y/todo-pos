@@ -59,7 +59,7 @@ jobs:
         run: |
           Copy-Item dist/ImporterToDo.exe dist/ToDo/ImporterToDo.exe
           New-Item -ItemType Directory -Force -Path dist/ToDo/docs | Out-Null
-          Copy-Item README.md,README_1_1_AR.md,VALIDATION.md,CHANGELOG.md dist/ToDo/
+          Copy-Item README.md,README_1_1_AR.md,VALIDATION.md,CHANGELOG.md,LICENSE dist/ToDo/
           Copy-Item docs/* dist/ToDo/docs/
           @(
             "Commit=$env:GITHUB_SHA",
@@ -68,6 +68,8 @@ jobs:
           ) | Set-Content dist/ToDo/RELEASE_HEAD.txt -Encoding UTF8
           $required = @(
             "dist/ToDo/README.md",
+            "dist/ToDo/LICENSE",
+            "dist/ToDo/docs/THIRD_PARTY_NOTICES.md",
             "dist/ToDo/README_1_1_AR.md",
             "dist/ToDo/VALIDATION.md",
             "dist/ToDo/CHANGELOG.md",
