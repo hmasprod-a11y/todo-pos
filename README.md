@@ -1,6 +1,6 @@
 # ToDo POS 1.1.0
 
-**Development / field-testing preview — not a production-certified release.**
+**Operational, maintainer-tested application — public preview, under active feature development.**
 
 ToDo POS is an offline-first Windows point-of-sale and inventory management application designed for small retailers in Morocco. It aims to make checkout, stock management and day-to-day retail operations accessible on ordinary computers without a constant internet connection.
 
@@ -14,7 +14,7 @@ ToDo POS is an offline-first Windows point-of-sale and inventory management appl
 - Local SQLite storage, backups and catalogue import/export.
 - Arabic, French and English interface support; Windows printing and optional peripherals.
 
-These are development capabilities, not a guarantee of readiness on every device or of fiscal compliance. The project is currently being tested; broad adoption and production deployments have not been established.
+The maintainer has used and tested the working application. Development now focuses on adding and improving features, not on establishing basic functionality. This does not establish compatibility with every device, fiscal certification or broad third-party adoption.
 
 ## Quick start from source (Windows)
 
@@ -40,7 +40,7 @@ GitHub Actions builds and tests the project. To run the regression suite locally
 .\.venv\Scripts\python.exe -B tests/ui_smoke.py
 ```
 
-Use [Actions](https://github.com/hmasprod-a11y/todo-pos/actions) to inspect build results. A successful Windows workflow can produce a `ToDo-POS-1.1.0-Windows` artifact with a portable executable, importer, installer and SHA-256 checksums. Artifact availability is time-limited. Unpack the complete portable directory; an exported source ZIP is not a Windows installer.
+Use [Actions](https://github.com/hmasprod-a11y/todo-pos/actions) to inspect build results. A successful Windows workflow can produce a `ToDo-POS-1.1.0-Windows` artifact with a portable executable, importer, installer, corresponding project source, dependency notices and SHA-256 checksums. Artifact availability is time-limited. Unpack the complete portable directory; an exported source ZIP is not a Windows installer.
 
 The planned public preview is `v1.1.0-beta`. It is **not yet a published release**. See the [draft release notes and release gates](docs/RELEASE_NOTES_v1.1.0-beta.md). Check the exact release commit, artifact provenance, physical scanner/printer/cash drawer and backup/restore before real shop use.
 

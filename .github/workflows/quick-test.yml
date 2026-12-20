@@ -21,6 +21,14 @@ jobs:
       - name: Build portable app
         shell: cmd
         run: pyinstaller --noconfirm --clean --windowed --onedir --name ToDo --paths todo --add-data "todo;todo" ToDo.pyw
+      - name: Include source and license notices
+        shell: pwsh
+        run: |
+          Copy-Item LICENSE dist/ToDo/
+          python tools/collect_release_notices.py dist/ToDo/THIRD_PARTY_LICENSES
+          if ($LASTEXITCODE -ne 0) { throw "Dependency notice collection failed" }
+          git archive --format=zip --output=dist/ToDo/SOURCE_CODE.zip HEAD -- . ':(exclude)baseline'
+          if ($LASTEXITCODE -ne 0) { throw "Source archive generation failed" }
       - name: Create quick test ZIP
         shell: pwsh
         run: Compress-Archive -Path dist/ToDo/* -DestinationPath dist/ToDo-QuickTest-Windows.zip -Force
