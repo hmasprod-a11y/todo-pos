@@ -19,6 +19,8 @@ def notice_path(path):
     if not parts or path.is_absolute() or ".." in parts:
         return None
     name = parts[-1].lower()
+    if PurePosixPath(name).suffix in (".py", ".pyc", ".pyd", ".so", ".dll", ".exe"):
+        return None
     if "licenses" in (part.lower() for part in parts[:-1]) or re.match(
         r"^(license|licence|copying|notice|copyright)([._-].*)?$", name
     ):
@@ -26,10 +28,11 @@ def notice_path(path):
     return None
 
 
-def stage_notices(output, distributions=None, python_prefix=None):
+def stage_notices(output, distributions=None, python_prefix=None, fallback_root=None):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     packages = metadata.distributions() if distributions is None else distributions
+    fallback_root = Path(__file__).resolve().parents[1] / 'third_party' if fallback_root is None else Path(fallback_root)
     inventory = [
         "# Build dependency inventory",
         "",
@@ -68,6 +71,15 @@ def stage_notices(output, distributions=None, python_prefix=None):
             dest = folder.joinpath(*parts)
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, dest)
+            copied.append(dest.relative_to(output).as_posix())
+        # pyserial 3.5 wheels omit the upstream BSD notice. Use the pinned upstream copy only for that version.
+        if name.lower() == "pyserial" and version == "3.5":
+            upstream = fallback_root / "pyserial-3.5" / "LICENSE.txt"
+            if not upstream.is_file():
+                raise FileNotFoundError("Missing pinned pyserial 3.5 upstream license")
+            folder.mkdir(parents=True, exist_ok=True)
+            dest = folder / "UPSTREAM-LICENSE.txt"
+            shutil.copyfile(upstream, dest)
             copied.append(dest.relative_to(output).as_posix())
         inventory.append(f"{name}=={version} | {description}")
         if copied:

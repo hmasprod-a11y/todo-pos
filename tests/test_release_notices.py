@@ -43,6 +43,21 @@ class ReleaseNoticeTests(unittest.TestCase):
             self.assertIn("Example==1.0 | MIT", (dst / "DEPENDENCY_INVENTORY.txt").read_text(encoding="utf-8"))
             self.assertFalse(list(dst.rglob("private.txt")))
             self.assertIsNone(notices.notice_path(PurePosixPath("../LICENSE")))
+            self.assertIsNone(notices.notice_path(PurePosixPath("pkg/licenses/__init__.py")))
+            self.assertIsNone(notices.notice_path(PurePosixPath("pkg/licenses/__pycache__/example.pyc")))
+
+    def test_pinned_pyserial_license_is_staged_when_wheel_has_none(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            dist = FakeDistribution(root)
+            dist.metadata.replace_header("Name", "pyserial")
+            dist.version = "3.5"
+            dist.files = []
+            upstream = root / "fallback" / "pyserial-3.5" / "LICENSE.txt"
+            upstream.parent.mkdir(parents=True)
+            upstream.write_text("BSD notice", encoding="utf-8")
+            notices.stage_notices(root / "output", [dist], root, root / "fallback")
+            self.assertEqual((root / "output" / "pyserial-3.5" / "UPSTREAM-LICENSE.txt").read_text(encoding="utf-8"), "BSD notice")
 
 
 if __name__ == "__main__":
