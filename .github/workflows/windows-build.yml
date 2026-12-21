@@ -59,7 +59,7 @@ jobs:
         run: |
           Copy-Item dist/ImporterToDo.exe dist/ToDo/ImporterToDo.exe
           New-Item -ItemType Directory -Force -Path dist/ToDo/docs | Out-Null
-          Copy-Item README.md,README_1_1_AR.md,VALIDATION.md,CHANGELOG.md dist/ToDo/
+          Copy-Item README.md,README_1_1_AR.md,VALIDATION.md,CHANGELOG.md,LICENSE dist/ToDo/
           Copy-Item docs/* dist/ToDo/docs/
           @(
             "Commit=$env:GITHUB_SHA",
@@ -68,6 +68,8 @@ jobs:
           ) | Set-Content dist/ToDo/RELEASE_HEAD.txt -Encoding UTF8
           $required = @(
             "dist/ToDo/README.md",
+            "dist/ToDo/LICENSE",
+            "dist/ToDo/docs/THIRD_PARTY_NOTICES.md",
             "dist/ToDo/README_1_1_AR.md",
             "dist/ToDo/VALIDATION.md",
             "dist/ToDo/CHANGELOG.md",
@@ -80,6 +82,15 @@ jobs:
             "dist/ToDo/docs/RELEASE_CHECKLIST.md"
           )
           foreach ($file in $required) { if (-not (Test-Path $file)) { throw "Missing release document: $file" } }
+      - name: Stage license notices and corresponding project source
+        shell: pwsh
+        run: |
+          python tools/collect_release_notices.py dist/ToDo/THIRD_PARTY_LICENSES
+          if ($LASTEXITCODE -ne 0) { throw "Dependency notice collection failed" }
+          git archive --format=zip --output=dist/ToDo/SOURCE_CODE.zip HEAD -- . ':(exclude)baseline'
+          if ($LASTEXITCODE -ne 0) { throw "Source archive generation failed" }
+          if (-not (Test-Path dist/ToDo/SOURCE_CODE.zip)) { throw "Source archive is missing" }
+          if (-not (Test-Path dist/ToDo/THIRD_PARTY_LICENSES/DEPENDENCY_INVENTORY.txt)) { throw "Dependency inventory is missing" }
       - name: Build Windows installer
         shell: cmd
         run: '"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss'
@@ -208,7 +219,7 @@ jobs:
           $zip = "dist/ToDo-POS-1.1.0-Windows.zip"
           $expanded = Join-Path $env:RUNNER_TEMP "todo-portable-verification"
           Expand-Archive -LiteralPath $zip -DestinationPath $expanded -Force
-          foreach ($entry in @("ToDo.exe", "ImporterToDo.exe", "RELEASE_HEAD.txt", "_internal")) {
+          foreach ($entry in @("ToDo.exe", "ImporterToDo.exe", "RELEASE_HEAD.txt", "LICENSE", "SOURCE_CODE.zip", "THIRD_PARTY_LICENSES/DEPENDENCY_INVENTORY.txt", "_internal")) {
             if (-not (Test-Path (Join-Path $expanded $entry))) { throw "Portable ZIP is missing $entry" }
           }
           if (-not (Get-ChildItem (Join-Path $expanded "_internal") -File -Recurse | Select-Object -First 1)) {

@@ -8,3 +8,5 @@ certification fiscale.
 Les droits Free et Pro sont traités localement et ne doivent jamais empêcher
 une opération caisse essentielle uniquement parce que la connexion internet
 est indisponible.
+
+Ces conditions d'utilisation ne limitent pas les droits accordés par la licence GPL-3.0-only au code source original. Les composants tiers conservent leurs propres licences.
